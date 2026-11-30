@@ -201,6 +201,9 @@ Product IDs: com.bzrmed.bztam.plus.lifetime (non-consumable, Family Sharing on),
 
 Review notes to paste in App Store Connect: docs/appstore/review-notes.txt
 
+## Next — to do (noted 30 Nov)
+- [ ] Move sheet: limit the amount. Give: at most what this category has this month; Take: at most what the other category has. A short note when more is typed ("Transport has 300 DH this month"), and the Move button stays off. Today a category can't go below 0 but the other still gets the full amount, so budget appears out of nowhere and the total no longer adds up.
+
 ## App Review rules — check before every submission (from Inly's rejection, 24 Nov)
 - **2.3.7 Accurate metadata:** no price words anywhere in screenshots, name, subtitle, keywords or promotional text: no "free", "gratuit", "مجاني", "no subscription", "pay once", "lifetime", discounts or prices. Captions describe what the app does, nothing about cost. (Checked 25 Nov: current texts and screenshots are clean.)
 - **4.10 Built-in capabilities:** never charge for iCloud sync, Face ID lock, notifications, widgets, Siri, or camera/photo access. Ask Bztam in Plus is a deliberate try (own engine, works without Apple Intelligence); free again if rejected. Plus only sells Bztam's own work (unlimited goals, scanning that reads receipts, automatic choices, exports).
