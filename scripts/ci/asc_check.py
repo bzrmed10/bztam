@@ -43,3 +43,22 @@ for g in call("GET", f"/apps/{app['id']}/subscriptionGroups?limit=10").get("data
         print("    review note / name:", a.get("reviewNote") is not None, a.get("name"), "familySharable:", a.get("familySharable"))
     glocs = call("GET", f"/subscriptionGroups/{g['id']}/subscriptionGroupLocalizations?limit=10").get("data", [])
     print("  group localizations:", [(l["attributes"].get("locale"), l["attributes"].get("name")) for l in glocs] or "NONE")
+
+# TestFlight crash reports (sent from the device after a crash) and their logs.
+import os as _os
+def _get(path):
+    try:
+        return call("GET", path)
+    except Exception as e:  # noqa: BLE001
+        return {"error": str(e)[:200]}
+crashes = _get(f"/apps/{app['id']}/betaFeedbackCrashSubmissions?limit=10&sort=-createdDate")
+print("Crash reports:", len(crashes.get("data", [])), crashes.get("error", ""))
+_os.makedirs("crashlogs", exist_ok=True)
+for c in crashes.get("data", []):
+    a = c["attributes"]
+    print("CRASH", a.get("createdDate"), a.get("deviceModel"), a.get("osVersion"), "build:", a.get("appPlatform"), a.get("comment"))
+    log = _get(f"/betaFeedbackCrashSubmissions/{c['id']}/crashLog")
+    text = ((log.get("data") or {}).get("attributes") or {}).get("logText") or log.get("error", "")
+    with open(f"crashlogs/{a.get('createdDate','x').replace(':','-')}.txt", "w") as f:
+        f.write(text)
+    print("   log bytes:", len(text))
