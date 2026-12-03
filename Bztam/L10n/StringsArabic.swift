@@ -10,6 +10,8 @@ enum StringsArabic {
 
     private static let json = #"""
 {
+ "%@ has %@ this month.": "لدى %@ %@ هذا الشهر.",
+ "%@ has nothing left to move this month.": "لم يبق لدى %@ ما يُنقل هذا الشهر.",
  "%@ a month gets you there by %@.": "%@ في الشهر توصلك إليه قبل %@.",
  "%@: next round on %@, %@ collects. You pay %@.": "%@: الدورة القادمة في %@، يأخذ %@. تدفع %@.",
  "%@: next round on %@, and it's your turn to collect %@.": "%@: الدورة القادمة في %@، ودورك لتأخذ %@.",

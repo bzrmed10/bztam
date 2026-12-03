@@ -10,6 +10,8 @@ enum Strings {
 
     private static let json = #"""
 {
+ "%@ has %@ this month.": "%@ a %@ ce mois-ci.",
+ "%@ has nothing left to move this month.": "%@ n'a plus rien à déplacer ce mois-ci.",
  "%@ a month gets you there by %@.": "%@ par mois pour y arriver d'ici le %@.",
  "%@: next round on %@, %@ collects. You pay %@.": "%@ : prochain tour le %@, %@ encaisse. Vous payez %@.",
  "%@: next round on %@, and it's your turn to collect %@.": "%@ : prochain tour le %@, et c'est votre tour d'encaisser %@.",

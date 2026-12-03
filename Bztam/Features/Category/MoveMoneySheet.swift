@@ -16,7 +16,12 @@ struct MoveMoneySheet: View {
     @State private var amount = AmountInput()
 
     private var others: [BudgetCategory] { categories.filter { $0.id != category.id } }
-    private var canSave: Bool { amount.centimes > 0 && otherID != nil }
+    /// Where the money comes from: this category when giving, the chosen one when taking.
+    private var source: BudgetCategory? { giving ? category : others.first { $0.id == otherID } }
+    /// What the source has this month: you can't move more than that (otherwise budget would appear out of nowhere).
+    private var available: Centimes? { source?.budget(in: period) }
+    private var tooMuch: Bool { (available.map { amount.centimes > $0 }) ?? false }
+    private var canSave: Bool { amount.centimes > 0 && otherID != nil && !tooMuch }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -46,6 +51,16 @@ struct MoveMoneySheet: View {
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
             .accessibilityLabel(L10n.t("Amount"))
+            if let source, let available, tooMuch {
+                Text(available == 0 ? L10n.t("%@ has nothing left to move this month.", source.displayName)
+                                    : L10n.t("%@ has %@ this month.", source.displayName, Money.format(available)))
+                    .font(.bzCaption.weight(.semibold))
+                    .foregroundStyle(Theme.Colors.negative)
+                    .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.center)
+                    .transition(.opacity)
+                    .accessibilityIdentifier("move.tooMuch")
+            }
             VStack(alignment: .leading, spacing: 8) {
                 Text(giving ? L10n.t("To") : L10n.t("From")).font(.scaled(size: 13, weight: .semibold)).foregroundStyle(Theme.Colors.inkMuted)
                 ScrollView(.horizontal) {
@@ -79,7 +94,7 @@ struct MoveMoneySheet: View {
     }
 
     private func move() {
-        guard let other = others.first(where: { $0.id == otherID }) else { return }
+        guard let other = others.first(where: { $0.id == otherID }), !tooMuch else { return }
         let key = BudgetCategory.periodKey(period)
         let value = amount.centimes
         let from = giving ? category : other

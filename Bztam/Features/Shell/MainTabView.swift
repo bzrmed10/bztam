@@ -55,6 +55,7 @@ struct MainTabView: View {
     @State private var showFiles = false
     @State private var unreadablePDF = false
     @Environment(\.scenePhase) private var scenePhase
+    @State private var widgetRefresh: Task<Void, Never>?
     @Environment(\.modelContext) private var context
     @State private var subscription: SubscriptionCandidate?
     @State private var asking = false
@@ -154,8 +155,11 @@ struct MainTabView: View {
             }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase != .active { WidgetSync.update(context: context) }
+            // Leaving the screen: let pending database work finish before iOS suspends the app.
+            // (The widget is refreshed after each save instead, not on the way out.)
+            if phase == .background { BackgroundTime.begin() }
             if phase == .active {
+                BackgroundTime.end()
                 runPendingAction()
                 if CloudSync.isActive { CloudSync.mergeDuplicates(in: context) }
                 if !LaunchOptions.demoData { RecurringEngine.run(in: context) }
@@ -167,6 +171,15 @@ struct MainTabView: View {
                     await scanner.openNextShared()
                     await watcher.check()
                 }
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave).receive(on: DispatchQueue.main)) { _ in
+            // Refresh the widget shortly after changes (several quick saves count once).
+            widgetRefresh?.cancel()
+            widgetRefresh = Task { @MainActor in
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled else { return }
+                WidgetSync.update(context: context)
             }
         }
         .task {

@@ -91,6 +91,15 @@ struct InsightsView: View {
             if slices.isEmpty {
                 Text(L10n.t("No expenses yet.")).font(.bzBody).foregroundStyle(Theme.Colors.inkMuted)
             } else {
+                // The total sits above the chart, like Home: never squeezed into the ring, whatever its size.
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L10n.t("Spent")).font(.bzCaption).foregroundStyle(Theme.Colors.inkMuted)
+                    Text(Money.format(total))
+                        .font(.scaled(size: 34, weight: .heavy).monospacedDigit()).tracking(-0.8)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .contentTransition(.numericText(value: Double(total)))
+                }
+                .accessibilityElement(children: .combine)
                 HStack(spacing: 20) {
                     Chart(Array(slices.enumerated()), id: \.offset) { item in
                         SectorMark(angle: .value("Amount", item.element.amount), innerRadius: .ratio(0.64), angularInset: 1.5)
@@ -98,27 +107,26 @@ struct InsightsView: View {
                             .cornerRadius(2)
                     }
                     .chartLegend(.hidden)
-                    .frame(width: 136, height: 136)
+                    .frame(width: 124, height: 124)
                     .rotationEffect(.degrees(chartShown ? 0 : -120))
                     .scaleEffect(chartShown ? 1 : 0.7)
                     .opacity(chartShown ? 1 : 0)
                     .onAppear { withAnimation(.spring(response: 0.8, dampingFraction: 0.8).delay(0.15)) { chartShown = true } }
-                    .overlay {
-                        VStack(spacing: 0) {
-                            Text(Money.format(total, symbol: false)).font(.scaled(size: 20, weight: .heavy).monospacedDigit())
-                            Text(L10n.t("%@ spent", Money.currencySymbol)).font(.scaled(size: 12, weight: .medium)).foregroundStyle(Theme.Colors.inkMuted)
-                        }
-                    }
                     .accessibilityLabel(L10n.t("Spending by category"))
 
                     VStack(alignment: .leading, spacing: 8) {
                         ForEach(Array(slices.enumerated()), id: \.offset) { item in
                             let slice = item.element
-                            HStack(spacing: 8) {
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
                                 Circle().fill(Self.palette[item.offset % Self.palette.count]).frame(width: 10, height: 10)
                                 Text(name(slice.categoryID)).font(.scaled(size: 14, weight: .medium)).lineLimit(1)
                                 Spacer(minLength: 4)
-                                Text(percent(slice.amount, of: total)).font(.scaled(size: 14, weight: .bold).monospacedDigit())
+                                VStack(alignment: .trailing, spacing: 0) {
+                                    Text(Money.format(slice.amount)).font(.scaled(size: 14, weight: .bold).monospacedDigit())
+                                        .lineLimit(1).minimumScaleFactor(0.7)
+                                    Text(percent(slice.amount, of: total)).font(.scaled(size: 11, weight: .medium).monospacedDigit())
+                                        .foregroundStyle(Theme.Colors.inkMuted)
+                                }
                             }
                             .accessibilityElement(children: .combine)
                         }
