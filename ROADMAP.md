@@ -142,7 +142,7 @@ One task = one commit. Mark `[x]` when committed and CI is green. Progress is su
 - [x] Plain words: "without a budget", "left over", "Move to another category"
 - [x] Friends: small amounts you owe in normal text; Split options folded; onboarding bills card scrolls above the number pad
 
-## ## M18 — Ready for the world, ready to sell (built 25 Nov)
+## M18 — Ready for the world, ready to sell (built 25 Nov)
 
 ### More currencies
 - [x] About 30 currencies with local symbols and writing (DA, DT, FCFA after the number…): Maghreb (DZD, TND, LYD), Europe (EUR, GBP, CHF, SEK, NOK, DKK, PLN, TRY), Gulf and Middle East (SAR, AED, QAR, KWD, BHD, OMR, JOD, EGP), Africa (XOF, XAF, NGN), Americas (USD, CAD, BRL, MXN), Asia (INR, MYR, JPY).
@@ -201,11 +201,13 @@ Product IDs: com.bzrmed.bztam.plus.lifetime (non-consumable, Family Sharing on),
 
 Review notes to paste in App Store Connect: docs/appstore/review-notes.txt
 
-## Next — to do (noted 30 Nov – 1 Dec)
-- [ ] Background crash 0xdead10cc (TestFlight build 22, 1 Dec, crash log analysed): iOS kills Bztam when it goes to sleep while iCloud sync / SwiftData still hold a lock on Bztam.store in the App Group folder. Data is safe (SQLite journal). Fix 1: when the app leaves the foreground, ask iOS for extra time (UIApplication.beginBackgroundTask) and end it once sync and saves are done or time runs out.
-- [ ] Fix 2: stop reading/writing the database on the way out: WidgetSync.update no longer runs on every inactive/background change, but after changes (saves) instead.
+## Pre-submit fixes (done 3 Dec)
+- [x] Background crash 0xdead10cc (TestFlight build 22, 1 Dec, crash log analysed): iOS kills Bztam when it goes to sleep while iCloud sync / SwiftData still hold a lock on Bztam.store in the App Group folder. Data is safe (SQLite journal). Fix 1: when the app leaves the foreground, ask iOS for extra time (UIApplication.beginBackgroundTask) and end it once sync and saves are done or time runs out.
+- [x] Fix 2: stop reading/writing the database on the way out: WidgetSync.update no longer runs on every inactive/background change, but after changes (saves) instead.
 - Reserve (only if crashes continue): move Bztam.store out of the App Group into the app's own folder (widgets and the share extension don't open it), with a careful one-time move of the store files on first launch.
-- [ ] Move sheet: limit the amount. Give: at most what this category has this month; Take: at most what the other category has. A short note when more is typed ("Transport has 300 DH this month"), and the Move button stays off. Today a category can't go below 0 but the other still gets the full amount, so budget appears out of nowhere and the total no longer adds up.
+- [x] Move sheet: limit the amount. Give: at most what this category has this month; Take: at most what the other category has. A short note when more is typed ("Transport has 300 DH this month"), and the Move button stays off. Today a category can't go below 0 but the other still gets the full amount, so budget appears out of nowhere and the total no longer adds up.
+
+- [x] Insights: total above the chart (option B on the canvas), amount and % per category in the legend.
 
 ## App Review rules — check before every submission (from Inly's rejection, 24 Nov)
 - **2.3.7 Accurate metadata:** no price words anywhere in screenshots, name, subtitle, keywords or promotional text: no "free", "gratuit", "مجاني", "no subscription", "pay once", "lifetime", discounts or prices. Captions describe what the app does, nothing about cost. (Checked 25 Nov: current texts and screenshots are clean.)
